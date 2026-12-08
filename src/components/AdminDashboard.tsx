@@ -259,6 +259,15 @@ export default function AdminDashboard({ mealFilter }: AdminDashboardProps) {
     ? data.matches.filter((m) => m.category === mealFilter)
     : data.matches;
 
+  const selectedMeal = filteredCancelled.find((m) => m.id === selectedCancelledId);
+  const selectedReq = filteredRequests.find((r) => r.id === selectedRequestId);
+  const isLunchDinnerMismatch = Boolean(
+    selectedMeal &&
+      selectedReq &&
+      ((selectedMeal.category === 'LUNCH' && selectedReq.meal_type === 'DINNER') ||
+        (selectedMeal.category === 'DINNER' && selectedReq.meal_type === 'LUNCH'))
+  );
+
   return (
     <div className="min-h-screen bg-slate-100 text-slate-900 pb-16">
       <header className="sticky top-0 z-20 bg-slate-900 text-white border-b border-slate-800">
@@ -381,11 +390,23 @@ export default function AdminDashboard({ mealFilter }: AdminDashboardProps) {
             )}
             <button
               onClick={handleAllocateManual}
-              disabled={!selectedCancelledId || !selectedRequestId || busyAction !== null}
+              disabled={
+                !selectedCancelledId ||
+                !selectedRequestId ||
+                isLunchDinnerMismatch ||
+                busyAction !== null
+              }
+              title={
+                isLunchDinnerMismatch
+                  ? 'Lunch and Dinner cannot be paired together'
+                  : undefined
+              }
               className="px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 disabled:bg-slate-200 disabled:text-slate-400 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
             >
               <Link2 className="w-3.5 h-3.5" />
-              Allocate Selected Pair
+              {isLunchDinnerMismatch
+                ? 'Lunch & Dinner Cannot Pair'
+                : 'Allocate Selected Pair'}
             </button>
           </div>
         </div>

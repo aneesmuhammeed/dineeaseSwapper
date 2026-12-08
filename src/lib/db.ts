@@ -334,6 +334,13 @@ export async function adminAllocatePair(input: {
   if (!meal) throw new Error('MEAL_NOT_AVAILABLE');
   if (!req) throw new Error('REQUEST_NOT_WAITING');
 
+  if (
+    (meal.category === 'LUNCH' && req.meal_type === 'DINNER') ||
+    (meal.category === 'DINNER' && req.meal_type === 'LUNCH')
+  ) {
+    throw new Error('MEAL_TYPE_MISMATCH');
+  }
+
   const match = await createMatchRecord(
     meal as CancelledMealRecord,
     req as FoodRequestRecord
