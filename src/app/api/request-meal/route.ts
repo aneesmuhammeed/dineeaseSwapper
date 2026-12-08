@@ -15,9 +15,13 @@ export async function POST(req: NextRequest) {
     const deliveryDate =
       String(body.deliveryDate || '').trim() || new Date().toISOString().slice(0, 10);
 
-    if (mealType !== 'LUNCH' && mealType !== 'DINNER') {
+    if (
+      mealType !== 'BREAKFAST' &&
+      mealType !== 'LUNCH' &&
+      mealType !== 'DINNER'
+    ) {
       return NextResponse.json(
-        { error: 'Requesting users can only request LUNCH or DINNER.' },
+        { error: 'Meal type must be BREAKFAST, LUNCH, or DINNER.' },
         { status: 400 }
       );
     }

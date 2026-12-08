@@ -562,7 +562,7 @@ export default function DineEasSwapApp() {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
                   <h2 className="font-semibold text-slate-900">
-                    Request Food (Lunch or Dinner Only)
+                    Request Food (Breakfast, Lunch, or Dinner)
                   </h2>
                   <p className="text-xs text-slate-500">
                     Your request joins the timestamped queue. Admin allocates available
@@ -580,13 +580,13 @@ export default function DineEasSwapApp() {
                   <label className="block text-xs font-medium text-slate-600 mb-1">
                     Meal Type
                   </label>
-                  <div className="grid grid-cols-2 gap-2">
-                    {(['LUNCH', 'DINNER'] as RequestMealCategory[]).map((type) => (
+                  <div className="grid grid-cols-3 gap-2">
+                    {(['BREAKFAST', 'LUNCH', 'DINNER'] as RequestMealCategory[]).map((type) => (
                       <button
                         type="button"
                         key={type}
                         onClick={() => setRequestMealType(type)}
-                        className={`py-2 rounded-lg text-xs font-semibold border transition cursor-pointer ${
+                        className={`py-2 rounded-lg text-[11px] font-semibold border transition cursor-pointer ${
                           requestMealType === type
                             ? 'bg-emerald-600 text-white border-emerald-600'
                             : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'

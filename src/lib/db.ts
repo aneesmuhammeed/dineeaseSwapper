@@ -106,8 +106,12 @@ export async function createFoodRequest(input: {
   userId: number;
   username: string;
 }): Promise<{ request: FoodRequestRecord }> {
-  if (input.mealType !== 'LUNCH' && input.mealType !== 'DINNER') {
-    throw new Error('ONLY_LUNCH_OR_DINNER_ALLOWED');
+  if (
+    input.mealType !== 'BREAKFAST' &&
+    input.mealType !== 'LUNCH' &&
+    input.mealType !== 'DINNER'
+  ) {
+    throw new Error('INVALID_MEAL_TYPE');
   }
 
   const sb = getSupabase();
@@ -334,10 +338,7 @@ export async function adminAllocatePair(input: {
   if (!meal) throw new Error('MEAL_NOT_AVAILABLE');
   if (!req) throw new Error('REQUEST_NOT_WAITING');
 
-  if (
-    (meal.category === 'LUNCH' && req.meal_type === 'DINNER') ||
-    (meal.category === 'DINNER' && req.meal_type === 'LUNCH')
-  ) {
+  if (meal.category !== req.meal_type) {
     throw new Error('MEAL_TYPE_MISMATCH');
   }
 
@@ -355,54 +356,7 @@ export async function adminAllocateNextFifo(mealType?: MealCategory): Promise<{
   match: MealMatchRecord;
 }> {
   const sb = getSupabase();
-
-  const allocateBreakfast = async (): Promise<MealMatchRecord | null> => {
-    const { data: breakfastMeal, error: mErr } = await sb
-      .from('cancelled_meals')
-      .select('*')
-      .eq('status', 'AVAILABLE')
-      .eq('category', 'BREAKFAST')
-      .order('created_at', { ascending: true })
-      .order('id', { ascending: true })
-      .limit(1)
-      .maybeSingle();
-    throwIfError(mErr);
-    if (!breakfastMeal) return null;
-
-    const { data: diffReq } = await sb
-      .from('food_requests')
-      .select('*')
-      .eq('status', 'WAITING')
-      .neq('requested_by_user_id', breakfastMeal.offered_by_user_id)
-      .order('created_at', { ascending: true })
-      .order('id', { ascending: true })
-      .limit(1)
-      .maybeSingle();
-
-    let targetReq = diffReq as FoodRequestRecord | null;
-    if (!targetReq) {
-      const { data: anyReq } = await sb
-        .from('food_requests')
-        .select('*')
-        .eq('status', 'WAITING')
-        .order('created_at', { ascending: true })
-        .order('id', { ascending: true })
-        .limit(1)
-        .maybeSingle();
-      targetReq = (anyReq as FoodRequestRecord | null) ?? null;
-    }
-
-    if (!targetReq) return null;
-    return createMatchRecord(breakfastMeal as CancelledMealRecord, targetReq);
-  };
-
-  if (mealType === 'BREAKFAST') {
-    const match = await allocateBreakfast();
-    if (match) return { match };
-    throw new Error('NO_FIFO_PAIR_AVAILABLE');
-  }
-
-  const types: RequestMealCategory[] = mealType ? [mealType] : ['LUNCH', 'DINNER'];
+  const types: MealCategory[] = mealType ? [mealType] : ['BREAKFAST', 'LUNCH', 'DINNER'];
   const { data: waitingRequests, error: reqErr } = await sb
     .from('food_requests')
     .select('*')
@@ -442,11 +396,6 @@ export async function adminAllocateNextFifo(mealType?: MealCategory): Promise<{
       const match = await createMatchRecord(meal, req);
       return { match };
     }
-  }
-
-  if (!mealType) {
-    const breakfastMatch = await allocateBreakfast();
-    if (breakfastMatch) return { match: breakfastMatch };
   }
 
   throw new Error('NO_FIFO_PAIR_AVAILABLE');

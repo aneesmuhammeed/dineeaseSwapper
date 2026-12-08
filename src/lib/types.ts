@@ -1,5 +1,5 @@
 export type MealCategory = 'BREAKFAST' | 'LUNCH' | 'DINNER';
-export type RequestMealCategory = 'LUNCH' | 'DINNER';
+export type RequestMealCategory = MealCategory;
 
 export interface DineEasOrder {
   orderId: string;

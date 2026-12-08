@@ -250,10 +250,9 @@ export default function AdminDashboard({ mealFilter }: AdminDashboardProps) {
     ? data.cancelledList.filter((m) => m.category === mealFilter)
     : data.cancelledList;
 
-  const filteredRequests =
-    mealFilter && mealFilter !== 'BREAKFAST'
-      ? data.requestList.filter((r) => r.meal_type === mealFilter)
-      : data.requestList;
+  const filteredRequests = mealFilter
+    ? data.requestList.filter((r) => r.meal_type === mealFilter)
+    : data.requestList;
 
   const filteredMatches = mealFilter
     ? data.matches.filter((m) => m.category === mealFilter)
@@ -261,11 +260,8 @@ export default function AdminDashboard({ mealFilter }: AdminDashboardProps) {
 
   const selectedMeal = filteredCancelled.find((m) => m.id === selectedCancelledId);
   const selectedReq = filteredRequests.find((r) => r.id === selectedRequestId);
-  const isLunchDinnerMismatch = Boolean(
-    selectedMeal &&
-      selectedReq &&
-      ((selectedMeal.category === 'LUNCH' && selectedReq.meal_type === 'DINNER') ||
-        (selectedMeal.category === 'DINNER' && selectedReq.meal_type === 'LUNCH'))
+  const isMealTypeMismatch = Boolean(
+    selectedMeal && selectedReq && selectedMeal.category !== selectedReq.meal_type
   );
 
   return (
@@ -393,19 +389,19 @@ export default function AdminDashboard({ mealFilter }: AdminDashboardProps) {
               disabled={
                 !selectedCancelledId ||
                 !selectedRequestId ||
-                isLunchDinnerMismatch ||
+                isMealTypeMismatch ||
                 busyAction !== null
               }
               title={
-                isLunchDinnerMismatch
-                  ? 'Lunch and Dinner cannot be paired together'
+                isMealTypeMismatch
+                  ? 'Cancelled order and request must be the same meal type'
                   : undefined
               }
               className="px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 disabled:bg-slate-200 disabled:text-slate-400 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
             >
               <Link2 className="w-3.5 h-3.5" />
-              {isLunchDinnerMismatch
-                ? 'Lunch & Dinner Cannot Pair'
+              {isMealTypeMismatch
+                ? 'Meal Types Must Match'
                 : 'Allocate Selected Pair'}
             </button>
           </div>

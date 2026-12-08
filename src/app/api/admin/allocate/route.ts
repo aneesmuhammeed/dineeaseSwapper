@@ -63,7 +63,7 @@ export async function POST(req: NextRequest) {
     }
     if (msg === 'MEAL_TYPE_MISMATCH') {
       return NextResponse.json(
-        { error: 'Lunch and Dinner cannot be paired together.' },
+        { error: 'Cancelled order and request must be the same meal type.' },
         { status: 400 }
       );
     }
